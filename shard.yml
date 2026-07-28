@@ -1,0 +1,13 @@
+name: dual-write-gap-lab
+version: 1.0.0
+
+authors:
+  - telemetry.sh
+
+targets:
+  dual-write-gap-lab:
+    main: src/server.cr
+
+crystal: ">= 1.21.0"
+
+license: MIT

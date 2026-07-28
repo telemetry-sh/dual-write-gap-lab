@@ -1,0 +1,32 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  crystal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: crystal-lang/install-crystal@v1
+        with:
+          crystal: 1.21.0
+      - name: Install test tools
+        run: sudo apt-get update && sudo apt-get install -y jq
+      - name: Verify
+        run: make check
+
+  container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build image
+        run: docker build --tag dual-write-gap-lab:test .
+      - name: Exercise image
+        run: sh tests/container_test.sh dual-write-gap-lab:test

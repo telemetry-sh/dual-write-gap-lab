@@ -6,6 +6,7 @@ port=$((20000 + ($$ % 20000)))
 log_file=$(mktemp)
 body_file=$(mktemp)
 header_file=$(mktemp)
+runtime_dir=$(mktemp -d)
 server_pid=
 
 cleanup() {
@@ -13,11 +14,12 @@ cleanup() {
     kill "$server_pid" 2>/dev/null || true
     wait "$server_pid" 2>/dev/null || true
   fi
+  rmdir "$runtime_dir" 2>/dev/null || true
 }
 trap cleanup EXIT INT TERM
 
-cd "$project_dir"
-HOST=127.0.0.1 PORT="$port" ./bin/dual-write-gap-lab >"$log_file" 2>&1 &
+cd "$runtime_dir"
+HOST=127.0.0.1 PORT="$port" "$project_dir/bin/dual-write-gap-lab" >"$log_file" 2>&1 &
 server_pid=$!
 base_url="http://127.0.0.1:$port"
 
@@ -84,10 +86,10 @@ grep -qi '^referrer-policy: no-referrer' "$header_file"
 grep -qi '^x-content-type-options: nosniff' "$header_file"
 grep -qi '^x-frame-options: DENY' "$header_file"
 
-if HOST=example.com PORT="$port" ./bin/dual-write-gap-lab >"$body_file" 2>&1; then
+if HOST=example.com PORT="$port" "$project_dir/bin/dual-write-gap-lab" >"$body_file" 2>&1; then
   echo "invalid HOST unexpectedly succeeded" >&2
   exit 1
 fi
 grep -q "HOST must be" "$body_file"
 
-printf '%s\n' "ServerTest: routes, semantics, clamps, non-finite input, assets, methods, headers, and environment passed"
+printf '%s\n' "ServerTest: relocated runtime, routes, semantics, clamps, non-finite input, assets, methods, headers, and environment passed"

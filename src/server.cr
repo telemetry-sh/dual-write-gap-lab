@@ -35,7 +35,7 @@ module DualWriteGap
 
       host = ENV.fetch("HOST", "127.0.0.1")
       port = ENV.fetch("PORT", "8080").to_i?
-      public_directory = ENV.fetch("PUBLIC_DIR", File.expand_path("../public", __DIR__))
+      public_directory = File.expand_path(ENV.fetch("PUBLIC_DIR", default_public_directory))
       allowed_hosts = {"127.0.0.1", "localhost", "0.0.0.0"}
 
       unless allowed_hosts.includes?(host)
@@ -67,6 +67,18 @@ module DualWriteGap
       puts({event: "server.started", url: "http://#{display_host}:#{address.port}"}.to_json)
       STDOUT.flush
       server.listen
+    end
+
+    private def default_public_directory : String
+      candidates = [File.expand_path("public", Dir.current)]
+
+      if executable_path = Process.executable_path
+        executable_directory = File.dirname(executable_path)
+        candidates << File.join(executable_directory, "public")
+        candidates << File.expand_path("../public", executable_directory)
+      end
+
+      candidates.find { |path| Dir.exists?(path) } || candidates.first
     end
 
     private def route(context : HTTP::Server::Context, public_directory : String)

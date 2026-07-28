@@ -2,14 +2,14 @@
 set -eu
 
 image=${1:-dual-write-gap-lab:test}
-container_id=$(docker run -d -p 127.0.0.1::8080 "$image")
+container_id=$(docker run -d -p 8080 "$image")
 
 cleanup() {
   docker rm -f "$container_id" >/dev/null 2>&1 || true
 }
 trap cleanup EXIT INT TERM
 
-port=$(docker port "$container_id" 8080/tcp | sed 's/.*://')
+port=$(docker port "$container_id" 8080/tcp | head -n 1 | sed 's/.*://')
 attempt=0
 while [ "$attempt" -lt 120 ]; do
   if curl -fsS "http://127.0.0.1:$port/healthz" >/dev/null 2>&1; then
